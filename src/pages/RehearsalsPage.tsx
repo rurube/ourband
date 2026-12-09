@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, ChevronDown, ExternalLink, Guitar, Pencil, Plus, RefreshCw, Trash2, Users } from 'lucide-react'
+import { CalendarDays, ChevronDown, ExternalLink, Guitar, Headphones, Pencil, Plus, RefreshCw, Trash2, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { useAuth } from '../auth/AuthProvider'
 import { seoulToday } from '../home/api'
@@ -44,7 +45,7 @@ export function RehearsalsPage() {
     loadingEditor.current=true;setOpening(true);setError('')
     try{const detail=await client.fetchQuery({queryKey:rehearsalKeys.detail(band,id),queryFn:({signal})=>fetchRehearsal(band,id,signal),staleTime:0});setEditor({initial:detail})}catch(e){setError((e as Error).message)}finally{loadingEditor.current=false;setOpening(false)}
   }
-  return <div className="dashboard-page"><div className="page-heading"><div><div className="eyebrow">LET’S PLAY TOGETHER · {profile?.bandName}</div><h1>우리의 합주 일정 <CalendarDays size={28}/></h1><p>날짜별 합주곡과 여러 명의 세션 배정을 함께 준비해요.</p></div><button className="primary-button" disabled={opening||deletion.isPending} onClick={()=>{setError('');setEditor({initial:null})}}><Plus size={18}/>일정 등록</button></div>
+  return <div className="dashboard-page"><div className="page-heading"><div><div className="eyebrow">LET’S PLAY TOGETHER · {profile?.bandName}</div><h1>우리의 합주 일정 <CalendarDays size={28}/></h1><p>날짜별 합주곡과 여러 명의 세션 배정을 함께 준비해요.</p></div><div className="rehearsal-heading-actions"><Link to="/rehearsals/recordings" className="secondary-button"><Headphones size={16} aria-hidden="true"/>녹음 타임라인</Link><button className="primary-button" disabled={opening||deletion.isPending} onClick={()=>{setError('');setEditor({initial:null})}}><Plus size={18}/>일정 등록</button></div></div>
     {notice&&<p className="form-message song-success" role="status">{notice}</p>}{error&&<p className="form-message error-message" role="alert">{error}</p>}
     <div className="dashboard-grid"><section className="panel rehearsal-panel"><div className="section-title"><h2><CalendarDays size={19}/>밴드 합주 <span className="count-badge">{dates.data?.total??'—'}</span></h2><button className="icon-button" aria-label="합주 일정 새로고침" disabled={dates.isFetching} onClick={()=>{void refreshRehearsals(client,band)}}><RefreshCw size={16}/></button></div><div className="rehearsal-tabs" role="group" aria-label="합주 기간">{[false,true].map(value=><button key={String(value)} aria-pressed={past===value} className={past===value?'selected':''} onClick={()=>{setPast(value);setPage(0);setOpen(null)}}>{value?'지난 합주':'합주 예정'}</button>)}</div><p className="panel-note">한국 날짜 기준 · 오늘의 합주는 예정에 포함됩니다.</p>
       {dates.error&&<p role="alert" className="form-message error-message">{dates.error.message}<button className="text-button" onClick={()=>{void dates.refetch()}}>다시 시도</button></p>}

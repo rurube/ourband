@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage'
 import { SongsPage } from './pages/SongsPage'
 import { HomePage } from './pages/HomePage'
 import { RehearsalsPage } from './pages/RehearsalsPage'
+import { RecordingTimelinePage } from './pages/RecordingTimelinePage'
 
 export function App() {
   return <Routes>
@@ -15,7 +16,8 @@ export function App() {
       <Route element={<RequireAuth requireBand={false} />}><Route path="home" element={<HomePage />} /><Route path="band" element={<BandPage />} /></Route>
       <Route element={<RequireAuth />}>
       <Route path="songs" element={<SongsPage />} />
-      <Route path="rehearsals" element={<RehearsalsPage />} /></Route>
+      <Route path="rehearsals" element={<RehearsalsPage />} />
+      <Route path="rehearsals/recordings" element={<RecordingTimelinePage />} /></Route>
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Route>
   </Routes>

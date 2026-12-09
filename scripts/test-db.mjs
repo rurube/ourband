@@ -52,6 +52,7 @@ try {
   await suite('rehearsals.sql', 41)
   await suite('legacy-votes.sql', 15)
   await suite('member-sessions.sql', 22)
+  await suite('rehearsal-recordings.sql', 11)
   console.log(`\n${total} PostgreSQL historical / migration preservation / current membership assertions passed.`)
   console.log('Limit: Auth/REST/Realtime services and hosted Supabase are not exercised by PGlite.')
 } catch (error) {

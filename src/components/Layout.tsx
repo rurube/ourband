@@ -21,7 +21,7 @@ export function Layout() {
   }
   const { pathname } = useLocation()
   useEffect(() => {
-    const title = pathname === '/home' ? '모든 밴드의 합주' : pathname === '/songs' ? '희망곡' : pathname === '/rehearsals' ? '합주 관리' : pathname === '/band' ? '내 계정과 밴드' : '로그인'
+    const title = pathname === '/home' ? '모든 밴드의 합주' : pathname === '/songs' ? '희망곡' : pathname === '/rehearsals/recordings' ? '합주 녹음 타임라인' : pathname === '/rehearsals' ? '합주 관리' : pathname === '/band' ? '내 계정과 밴드' : '로그인'
     document.title = `${title} · 우리의 합주`
     window.scrollTo(0, 0)
   }, [pathname])

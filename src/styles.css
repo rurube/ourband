@@ -30,4 +30,108 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.65}.
 .recent-panel .recent-song-list{display:block;max-height:520px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#b9a1ca transparent;padding-right:8px}.recent-song-list:focus-visible{outline:2px solid #aa86c7;outline-offset:5px;border-radius:8px}@media(max-width:760px){.recent-panel .recent-song-list{max-height:360px}}
 .available-session-options{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.band-panel .available-session-options label{display:inline-flex;align-items:center;gap:8px;border:1px solid #e7deef;background:#fff;border-radius:10px;padding:10px 13px;margin:0;font-size:12px;cursor:pointer}.band-panel .available-session-options label.selected{border-color:#b79bce;background:#f5edfc;color:#785194}.band-panel .available-session-options input{width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:#9c75b8}.session-settings-note{font-size:11px!important;margin:12px 0 18px!important}.member-positions{min-width:0}.member-positions strong{display:block;font-size:13px}.member-positions>div{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.position-tag{display:inline-block;font-size:10px;background:#f5f0fa;color:#9578a6;border-radius:6px;padding:4px 7px}.position-tag.main{background:#ece0f7;color:#795292;font-weight:600}.position-unset{font-size:10px;color:#b19bc0}.member-list li{gap:12px;align-items:flex-start}.session-settings{margin-bottom:22px}
 .rehearsal-pinned{cursor:default}
+
+.rehearsal-heading-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rehearsal-heading-actions .secondary-button,
+.rehearsal-heading-actions .primary-button,
+.recording-page-heading .primary-button,
+.recording-card .secondary-button,
+.recording-comments .secondary-button,
+.recording-more .secondary-button { margin: 0; }
+
+.recording-page { max-width: 850px; margin-inline: auto; }
+.recording-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #755798;
+  font-size: 13px;
+}
+.recording-page-heading { margin: 12px 0 26px; }
+.recording-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.recording-toolbar label { display: flex; align-items: center; gap: 8px; color: #725883; font-size: 12px; }
+.recording-toolbar select {
+  border: 1px solid #e6ddef;
+  border-radius: 9px;
+  padding: 7px 12px;
+  background: #fff;
+}
+.recording-timeline:not(:empty) { margin-left: 8px; border-left: 1px solid #e6d9f0; }
+.recording-day { position: relative; padding: 0 0 24px 22px; }
+.recording-day:last-child { padding-bottom: 0; }
+.recording-day::before {
+  position: absolute;
+  left: -5px;
+  top: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a37bc5;
+  content: '';
+}
+.recording-day h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: #634a78;
+  font-size: 17px;
+  font-weight: 700;
+}
+.recording-card { padding: 16px 18px; }
+.recording-card + .recording-card { margin-top: 10px; }
+.recording-card-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.recording-video-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #f4ebfb;
+  color: #8053a5;
+}
+.recording-card h3 { flex: 1 1 140px; min-width: 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.recording-card details { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee5f4; }
+.recording-card summary {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  color: #755798;
+  font-size: 13px;
+  cursor: pointer;
+}
+.recording-card summary::after { content: '▾'; }
+.recording-card details[open] summary::after { content: '▴'; }
+.recording-comments { margin-top: 14px; color: #725883; font-size: 13px; }
+.recording-comments label { display: block; font-weight: 600; margin-bottom: 6px; }
+.recording-comments textarea {
+  display: block;
+  width: 100%;
+  min-height: 66px;
+  border: 1px solid #e6ddef;
+  border-radius: 9px;
+  padding: 10px;
+  background: #fff;
+  resize: vertical;
+}
+.recording-more { display: flex; justify-content: center; margin-top: 24px; }
+@media (max-width: 760px) {
+  .recording-day { padding-left: 15px; }
+  .recording-day h2 { font-size: 15px; }
+  .recording-card { padding: 13px; }
+  .recording-card-heading { column-gap: 9px; }
+  .recording-card h3 { font-size: 15px; }
+}
 .assignment-snapshot{flex-basis:100%;font-size:10px;color:#a18ab2;line-height:1.6}
