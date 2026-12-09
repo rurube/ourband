@@ -134,4 +134,83 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.65}.
   .recording-card-heading { column-gap: 9px; }
   .recording-card h3 { font-size: 15px; }
 }
+
+.announcements-page { max-width: 850px; margin-inline: auto; }
+.announcements-heading { align-items: center; }
+.announcement-actions { display: flex; align-items: center; gap: 12px; }
+.announcement-actions .primary-button { margin: 0; }
+.announcement-actions .text-button { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.announcement-card { margin: 10px 0; padding: 16px 20px; }
+.announcement-card.pinned { border-color: #d9c8ee; background: #fcf9ff; }
+.announcement-card summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.announcement-card summary::after { margin-left: auto; color: #795d99; content: '▾'; }
+.announcement-card details[open] summary::after { content: '▴'; }
+.announcement-title { min-width: 0; overflow-wrap: anywhere; }
+.announcement-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #6f4d9e;
+  background: #f0e7fb;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.announcement-content {
+  margin: 12px 0 0;
+  padding: 12px 0 3px;
+  border-top: 1px solid #eee4f5;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.announcement-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: #795d8a; }
+.announcement-delete-copy { margin-top: 16px; font-size: 14px; overflow-wrap: anywhere; }
+.announcement-delete-button { border-radius: 10px; padding: 12px 18px; color: #fff; background: #963a56; font-size: 13px; font-weight: 600; }
+.home-announcement {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 15px;
+  margin-top: 16px;
+  border-radius: 12px;
+  color: #694b85;
+  background: #f7f1fc;
+}
+.home-announcement h3 { font-size: 13px; font-weight: 700; }
+.home-announcement p { margin-top: 3px; font-size: 13px; overflow-wrap: anywhere; }
+.home-announcement .announcement-pin { margin-right: 6px; }
+.home-announcement .text-button { white-space: nowrap; }
+@media (max-width: 760px) {
+  .announcement-card { padding: 14px; }
+  .home-announcement { padding: 11px; gap: 8px; }
+}
+
+.band-member-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.band-member-actions .band-remove-link { display: inline-flex; align-items: center; gap: 4px; color: #943550; white-space: nowrap; }
+.band-delete-panel { border-color: #eed6df; margin-top: 18px; }
+.band-remove-button { border-radius: 9px; padding: 10px 15px; color: #fff; background: #963a56; font-size: 13px; font-weight: 600; }
+.band-removal-dialog form p { margin-top: 10px; line-height: 1.65; font-size: 14px; overflow-wrap: anywhere; }
+
+.song-rehearsal-controls { display: flex; align-items: center; flex-wrap: wrap; column-gap: 14px; }
+.song-rehearsal-controls > span { color: #795d8a; font-size: 12px; }
+.rehearsal-completed-badge,
+.home-song-list .rehearsal-completed-badge {
+  display: inline-block;
+  color: #2b6561;
+  background: #e0f2ee;
+  font-size: 10px;
+  white-space: nowrap;
+}
 .assignment-snapshot{flex-basis:100%;font-size:10px;color:#a18ab2;line-height:1.6}

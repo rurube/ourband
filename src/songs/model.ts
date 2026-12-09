@@ -8,7 +8,7 @@ export type VocalType = typeof vocalOptions[number]['value']
 export type SongSort = 'likes' | 'recent' | 'net'
 export interface Song {
   id: string; title: string; artist: string; bpm: number | null; vocal_type: VocalType
-  youtube_url: string | null; notes: string; is_confirmed: boolean; created_at: string; updated_at: string
+  youtube_url: string | null; notes: string; is_confirmed: boolean; is_rehearsal_completed: boolean; created_at: string; updated_at: string
 }
 export interface CatalogSong extends Song { likes: number; dislikes: number }
 export interface SongCatalog { songs: CatalogSong[]; total: number; confirmed_total: number; legacy_vote_total?: number }

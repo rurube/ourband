@@ -1,13 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { KeyRound, Plus, RefreshCw, ShieldCheck, Users, UserRound } from 'lucide-react'
+import { KeyRound, Plus, RefreshCw, ShieldCheck, Trash2, Users, UserRound, UserRoundMinus } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/AuthProvider'
 import { authRequest, type AuthAction } from '../auth/api'
 import { SessionSettings } from '../members/SessionSettings'
+import { BandRemovalDialog, type BandRemoval } from '../members/BandRemovalDialog'
 import { sessionTypes } from '../rehearsals/model'
 import { supabase } from '../lib/supabase'
+import { refreshRehearsals } from '../rehearsals/refresh'
 
-interface Member { user_id: string; nickname: string; band_role: 'leader' | 'member'; available_sessions: string[]; main_session: string | null }
+interface Member { user_id: string; nickname: string; band_role: 'leader' | 'member'; available_sessions: string[]; main_session: string | null; created_at: string }
 interface ResetRequest { user_id: string; expires_at: string }
 export function BandPage() {
   const { account, profile, memberships, selectBand, refreshIdentity } = useAuth()
@@ -17,13 +19,14 @@ export function BandPage() {
   const [error, setError] = useState('')
   const [code, setCode] = useState<{ value: string; bandName: string; bandId?: string } | null>(null)
   const [recovery, setRecovery] = useState('')
+  const [removal, setRemoval] = useState<BandRemoval | null>(null)
   const queryClient = useQueryClient()
   const bandId = profile?.band_id
   const members = useQuery({
     queryKey: ['band-members', bandId], enabled: !!bandId,
     queryFn: async (): Promise<Member[]> => {
       if (!supabase || !bandId) throw new Error('밴드를 선택해주세요.')
-      const { data, error } = await supabase.from('band_memberships').select('user_id,nickname,band_role,available_sessions,main_session').eq('band_id', bandId).order('created_at').setHeader('x-band-id', bandId).abortSignal(AbortSignal.timeout(20_000))
+      const { data, error } = await supabase.from('band_memberships').select('user_id,nickname,band_role,available_sessions,main_session,created_at').eq('band_id', bandId).order('created_at').setHeader('x-band-id', bandId).abortSignal(AbortSignal.timeout(20_000))
       if (error) throw new Error('멤버 목록을 불러오지 못했습니다.')
       return data as Member[]
     },
@@ -39,6 +42,24 @@ export function BandPage() {
   })
   const requesting = new Set(requests.data?.filter(item => Date.parse(item.expires_at) > Date.now()).map(item => item.user_id))
   const eligibleMembers = members.data?.filter(member => member.band_role === 'member' && requesting.has(member.user_id)) ?? []
+  function refreshMemberLists(band: string) {
+    void queryClient.invalidateQueries({ queryKey: ['band-members', band] })
+    void queryClient.invalidateQueries({ queryKey: ['reset-requests', band] })
+  }
+  function finishRemoval(action: BandRemoval) {
+    setRemoval(null)
+    setError('')
+    if (action.mode === 'member') {
+      setMessage(`${action.nickname}님을 밴드에서 내보냈습니다.`)
+      queryClient.setQueryData<Member[]>(['band-members', action.band], current => current?.filter(member => member.user_id !== action.user))
+      refreshMemberLists(action.band)
+      void refreshRehearsals(queryClient, action.band)
+      return
+    }
+    setMessage(`${action.bandName} 밴드를 삭제했습니다.`)
+    setCode(previous => previous?.bandId === action.band ? null : previous)
+    void refreshIdentity().catch(() => setError('밴드를 삭제했습니다. 목록을 새로고침해 변경 사항을 확인해주세요.'))
+  }
   async function run(task: () => Promise<void>) {
     if (running.current) return
     running.current = true; setBusy(true); setError(''); setMessage('')
@@ -107,8 +128,7 @@ export function BandPage() {
       const { error } = await supabase.rpc('transfer_band_leader', { p_band_id: targetBand, p_target: target.user_id }).setHeader('x-band-id', targetBand)
       if (error) throw new Error(error.code === '42501' ? '현재 리더만 리더를 넘길 수 있습니다.' : '리더를 넘기지 못했습니다. 멤버 목록을 새로고침해주세요.')
       setMessage(`${target.nickname}님에게 리더를 넘겼습니다. 나는 이 밴드의 멤버로 전환되었습니다.`)
-      void queryClient.invalidateQueries({ queryKey: ['band-members', targetBand] })
-      void queryClient.invalidateQueries({ queryKey: ['reset-requests', targetBand] })
+      refreshMemberLists(targetBand)
       try { await refreshIdentity() } catch { setError('리더 변경은 완료했습니다. 계정·밴드 목록을 새로고침해주세요.') }
     })
   }
@@ -144,7 +164,15 @@ export function BandPage() {
     {profile && <div className="band-grid" key={bandId}>
       <div><SessionSettings key={`${profile.user_id}:${bandId}`} profile={profile}/><section className="panel band-panel"><h2>{profile.bandName} · 멤버</h2><p>{profile.nickname} · {profile.band_role === 'leader' ? '리더' : '멤버'}</p>
         <form onSubmit={e => { void rename(e) }}><fieldset disabled={busy}><label htmlFor="myBandNickname">이 밴드의 내 닉네임</label><input id="myBandNickname" name="nickname" defaultValue={profile.nickname} maxLength={30} required /><button className="secondary-button" type="submit">밴드 닉네임 변경</button></fieldset></form>
-        {members.isPending ? <p role="status">멤버를 불러오고 있어요…</p> : members.error ? <><p role="alert">{members.error.message}</p><button className="text-button" onClick={() => { void members.refetch() }}>다시 시도</button></> : <ul className="member-list">{members.data.map(member => <li key={member.user_id}><div className="member-positions"><strong>{member.nickname}</strong><div>{member.available_sessions.length?sessionTypes.filter(type=>member.available_sessions.includes(type.value)).map(type=><span className={member.main_session===type.value?'position-tag main':'position-tag'} key={type.value}>{member.main_session===type.value?'메인 · ':''}{type.label}</span>):<span className="position-unset">포지션 미설정</span>}</div></div><span className="preview-badge">{member.band_role === 'leader' ? '리더' : '멤버'}</span></li>)}</ul>}
+        {members.isPending ? <p role="status">멤버를 불러오고 있어요…</p> : members.error ? <><p role="alert">{members.error.message}</p><button className="text-button" onClick={() => { void members.refetch() }}>다시 시도</button></> : <ul className="member-list">{members.data.map(member => <li key={member.user_id}>
+          <div className="member-positions"><strong>{member.nickname}</strong><div>{member.available_sessions.length?sessionTypes.filter(type=>member.available_sessions.includes(type.value)).map(type=><span className={member.main_session===type.value?'position-tag main':'position-tag'} key={type.value}>{member.main_session===type.value?'메인 · ':''}{type.label}</span>):<span className="position-unset">포지션 미설정</span>}</div></div>
+          <div className="band-member-actions">
+            <span className="preview-badge">{member.band_role === 'leader' ? '리더' : '멤버'}</span>
+            {profile.band_role === 'leader' && member.band_role === 'member' && <button type="button" className="text-button band-remove-link" disabled={busy} aria-label={`${member.nickname} 내보내기`} onClick={() => setRemoval({
+              mode: 'member', band: profile.band_id, bandName: profile.bandName, user: member.user_id, nickname: member.nickname, joinedAt: member.created_at,
+            })}><UserRoundMinus size={14} aria-hidden="true" />내보내기</button>}
+          </div>
+        </li>)}</ul>}
       </section></div>
       <div>
         {profile.band_role === 'leader' ? <>
@@ -159,7 +187,15 @@ export function BandPage() {
           </section>
         </> : <section className="panel band-panel"><h2><KeyRound size={20} />리더에게 PIN 초기화 요청</h2><p>PIN을 잊었지만 로그인은 유지돼 있다면 이 밴드의 리더에게 도움을 요청할 수 있어요.</p><form onSubmit={e => { e.preventDefault(); void resetApproval(true) }}><fieldset disabled={busy}><label className="consent-check"><input type="checkbox" required />이 밴드 리더가 15분 동안 내 공통 PIN을 한 번 변경하는 데 동의합니다. 모든 밴드 로그인에 영향을 줍니다.</label><button className="secondary-button" type="submit">초기화 동의 요청</button></fieldset></form></section>}
         <button className="text-button" disabled={busy} onClick={() => { void resetApproval(false) }}>내 모든 PIN 초기화 동의 취소</button>
+        {profile.band_role === 'leader' && <section className="panel band-panel band-delete-panel">
+          <h2><Trash2 size={19} aria-hidden="true" />밴드 삭제</h2>
+          <p>이 밴드와 게시물, 합주 기록을 영구 삭제합니다.</p>
+          <button type="button" className="band-remove-button" disabled={busy} onClick={() => setRemoval({ mode: 'band', band: profile.band_id, bandName: profile.bandName })}>밴드 삭제</button>
+        </section>}
       </div>
     </div>}
+    {removal && profile?.band_id === removal.band && profile.band_role === 'leader' && <BandRemovalDialog
+      action={removal} onClose={() => setRemoval(null)} onDone={() => finishRemoval(removal)} onError={() => refreshMemberLists(removal.band)}
+    />}
   </div>
 }

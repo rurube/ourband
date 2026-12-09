@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, CheckCheck, Home, RefreshCw, Users } from 'lucide-react'
+import { CalendarDays, CheckCheck, Home, Megaphone, Pin, RefreshCw, Users } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth, type Profile } from '../auth/AuthProvider'
 import { PopularSongs } from '../songs/PopularSongs'
 import { fetchConfirmed, fetchRehearsals, overviewPageSize, seoulToday } from '../home/api'
+import { announcementKeys, fetchAnnouncementPreview } from '../announcements/api'
 
 function Pagination({ page, total, change, label }: { page: number; total: number; change: (page: number) => void; label: string }) {
   if (total <= overviewPageSize && page === 0) return null
@@ -19,8 +20,19 @@ function BandOverview({ band }: { band: Profile }) {
   const today = seoulToday()
   const songs = useQuery({ queryKey: ['home-confirmed', band.band_id, songPage], queryFn: ({ signal }) => fetchConfirmed(band.band_id, songPage, signal), staleTime: 30_000, refetchInterval: 60_000 })
   const dates = useQuery({ queryKey: ['home-rehearsals', band.band_id, past, today, datePage], queryFn: ({ signal }) => fetchRehearsals(band.band_id, datePage, past, today, signal), staleTime: 30_000, refetchInterval: 60_000 })
+  const announcement = useQuery({ queryKey: announcementKeys.preview(band.band_id), queryFn: ({ signal }) => fetchAnnouncementPreview(band.band_id, signal), staleTime: 30_000, refetchInterval: 60_000 })
   return <section className="panel home-band" aria-labelledby={`band-${band.band_id}`}>
     <div className="home-band-heading"><div><h2 id={`band-${band.band_id}`}><Users size={20} />{band.bandName}</h2><p>{band.nickname} · {band.band_role === 'leader' ? '리더' : '멤버'}</p></div><div className="home-band-links"><Link className="secondary-button" to="/songs" onClick={() => selectBand(band.band_id)}>희망곡 보기</Link><Link className="secondary-button" to="/rehearsals" onClick={() => selectBand(band.band_id)}>합주 관리</Link></div></div>
+    <div className="home-announcement">
+      <Megaphone size={18} aria-hidden="true" />
+      <div>
+        <h3>밴드 공지</h3>
+        {announcement.data ? <p>{announcement.data.is_pinned && <span className="announcement-pin"><Pin size={12} aria-hidden="true" />고정</span>}{announcement.data.title}</p>
+          : announcement.isPending ? <p>공지를 불러오고 있어요…</p>
+          : <p>{announcement.error ? '공지를 불러오지 못했습니다.' : '아직 등록된 공지가 없어요.'}</p>}
+      </div>
+      <Link to="/announcements" className="text-button" onClick={() => selectBand(band.band_id)} aria-label={`${band.bandName} 공지 보기`}>공지 보기</Link>
+    </div>
     <div className="home-popular"><PopularSongs bandId={band.band_id} onOpen={id => { selectBand(band.band_id); navigate(`/songs?song=${encodeURIComponent(id)}`) }} /></div>
     <div className="home-band-columns">
       <section><div className="home-section-heading"><h3><CalendarDays size={18} />합주 일정{dates.data && <small>{dates.data.total}건</small>}</h3><button className="text-button" disabled={dates.isFetching} aria-label={`${band.bandName} 일정 새로고침`} onClick={() => { void dates.refetch() }}><RefreshCw size={15} /></button></div>
@@ -35,7 +47,7 @@ function BandOverview({ band }: { band: Profile }) {
       <section><div className="home-section-heading"><h3><CheckCheck size={18} />합주 확정곡{songs.data && <small>{songs.data.total}곡</small>}</h3><button className="text-button" disabled={songs.isFetching} aria-label={`${band.bandName} 확정곡 새로고침`} onClick={() => { void songs.refetch() }}><RefreshCw size={15} /></button></div><p className="home-section-note">희망곡에서 합주 확정으로 표시한 곡입니다.</p>
         {songs.isPending ? <p role="status">확정곡을 불러오고 있어요…</p> : songs.error ? <p role="alert" className="error-message">{songs.error.message}</p> : <>
           {!songs.data.items.length && <p className="home-empty">아직 확정한 곡이 없습니다.</p>}
-          <ul className="home-song-list">{songs.data.items.map(song => <li key={song.id}><strong>{song.title}</strong><span>{song.artist}</span></li>)}</ul>
+          <ul className="home-song-list">{songs.data.items.map(song => <li key={song.id}><strong>{song.title}</strong><span>{song.artist}</span>{song.is_rehearsal_completed && <span className="confirmed-badge rehearsal-completed-badge">합주 완료</span>}</li>)}</ul>
           <Pagination page={songPage} total={songs.data.total} change={setSongPage} label={`${band.bandName} 확정곡 페이지`} />
         </>}
       </section>

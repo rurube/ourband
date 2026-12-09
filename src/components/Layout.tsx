@@ -1,14 +1,24 @@
-import { CalendarDays, Home, LogIn, LogOut, Music2, Users } from 'lucide-react'
+import { CalendarDays, Home, LogIn, LogOut, Megaphone, Music2, Users } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 
 const navigation = [
   { to: '/home', label: '메인', icon: Home },
+  { to: '/announcements', label: '공지', icon: Megaphone },
   { to: '/songs', label: '희망곡', icon: Music2 },
   { to: '/rehearsals', label: '합주 관리', icon: CalendarDays },
   { to: '/band', label: '우리 밴드', icon: Users },
 ]
+
+const pageTitles: Record<string, string> = {
+  '/home': '모든 밴드의 합주',
+  '/announcements': '밴드 공지',
+  '/songs': '희망곡',
+  '/rehearsals': '합주 관리',
+  '/rehearsals/recordings': '합주 녹음 타임라인',
+  '/band': '내 계정과 밴드',
+}
 
 export function Layout() {
   const { session, account, profile, memberships, selectBand, logout } = useAuth()
@@ -21,8 +31,7 @@ export function Layout() {
   }
   const { pathname } = useLocation()
   useEffect(() => {
-    const title = pathname === '/home' ? '모든 밴드의 합주' : pathname === '/songs' ? '희망곡' : pathname === '/rehearsals/recordings' ? '합주 녹음 타임라인' : pathname === '/rehearsals' ? '합주 관리' : pathname === '/band' ? '내 계정과 밴드' : '로그인'
-    document.title = `${title} · 우리의 합주`
+    document.title = `${pageTitles[pathname] ?? '로그인'} · 우리의 합주`
     window.scrollTo(0, 0)
   }, [pathname])
 

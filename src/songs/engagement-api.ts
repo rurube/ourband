@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import type { CatalogSong, Song } from './model'
 import type { Engagement, Vote } from './engagement-model'
+import { songColumns } from './api'
 function client() { if (!supabase) throw new Error('Supabase 연결 설정이 필요합니다.'); return supabase }
 const timeout = (signal?: AbortSignal) => signal ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000)
 function fail(error: { code?: string }): never {
@@ -29,8 +30,12 @@ export async function toggleVote(band: string, id: string, value: -1 | 1): Promi
   if (error) fail(error)
   return data as Vote
 }
-export async function confirmSong(band: string, song: Song, value: boolean): Promise<Song> {
-  const { data, error } = await client().from('songs').update({ is_confirmed: value }).eq('band_id', band).eq('id', song.id).eq('updated_at', song.updated_at).select('id,title,artist,bpm,vocal_type,youtube_url,notes,is_confirmed,created_at,updated_at').setHeader('x-band-id', band).abortSignal(timeout()).maybeSingle()
+export type SongRehearsalChange = { field: 'is_confirmed' | 'is_rehearsal_completed'; value: boolean }
+export async function changeSongRehearsalStatus(band: string, song: Song, change: SongRehearsalChange): Promise<Song> {
+  const { data, error } = await client().from('songs').update({ [change.field]: change.value })
+    .eq('band_id', band).eq('id', song.id).eq('updated_at', song.updated_at)
+    .select(songColumns).setHeader('x-band-id', band).abortSignal(timeout()).maybeSingle()
+  if (error?.code === '23514') throw new Error('합주 확정곡만 합주 완료로 표시할 수 있습니다.')
   if (error) fail(error)
   if (!data) throw new Error('다른 멤버가 곡을 변경했습니다. 새로고침한 내용을 확인하고 다시 시도해주세요.')
   return data as Song

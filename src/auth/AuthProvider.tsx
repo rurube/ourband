@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
@@ -21,6 +21,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [ready, setReady] = useState(!supabase)
   const [sessionError, setSessionError] = useState<string | null>(null)
   const [selection, setSelection] = useState<{ userId: string; bandId: string } | null>(null)
+  const loadedMemberships = useRef<{ userId: string; bands: Set<string> } | null>(null)
   const queryClient = useQueryClient()
   useEffect(() => {
     if (!supabase) return
@@ -47,8 +48,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
       type Row = Omit<Profile, 'bandName'> & { bands: { name: string } | null }
       const memberships = (data as unknown as Row[]).map(({ bands, ...row }) => ({ ...row, bandName: bands?.name ?? '이름 없는 밴드' }))
       return { account: account as Account, memberships }
-    }, retry: 1, staleTime: 60_000,
+    }, retry: 1, staleTime: 60_000, refetchInterval: 60_000,
   })
+  useEffect(() => {
+    if (!userId || !identity.data) return
+    const bands = new Set(identity.data.memberships.map(membership => membership.band_id))
+    const previous = loadedMemberships.current
+    if (previous?.userId === userId) {
+      const removed = new Set([...previous.bands].filter(band => !bands.has(band)))
+      if (removed.size) queryClient.removeQueries({ predicate: query => typeof query.queryKey[1] === 'string' && removed.has(query.queryKey[1]) })
+    }
+    loadedMemberships.current = { userId, bands }
+  }, [identity.data, queryClient, userId])
   const memberships = session ? identity.data?.memberships ?? [] : []
   // Read persistence once per account. Another tab cannot redirect this tab's
   // active band merely by changing localStorage before a token refresh.
@@ -80,7 +91,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setSession(null); setSelection(null); queryClient.clear()
   }
   return <Context.Provider value={{ session, account: session ? identity.data?.account ?? null : null, memberships, profile,
-    loading: !ready || (!!session && identity.isPending), error: sessionError ?? identity.error?.message ?? null,
+    loading: !ready || (!!session && identity.isPending), error: sessionError ?? (identity.data ? null : identity.error?.message ?? null),
     logout, retry: () => { void identity.refetch() }, selectBand, refreshIdentity,
   }}>{children}</Context.Provider>
 }

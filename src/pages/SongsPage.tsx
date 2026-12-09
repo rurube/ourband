@@ -10,7 +10,7 @@ import { SongCollection } from '../songs/SongCollection'
 import { PopularSongs } from '../songs/PopularSongs'
 import { useSearchParams } from 'react-router-dom'
 import { SongEditor } from '../songs/SongEditor'
-import { SongSkeleton } from '../songs/SongCard'
+import { SongRehearsalBadge, SongSkeleton } from '../songs/SongCard'
 
 const initialFilters: CatalogFilters = { search: '', vocal: null, sort: 'likes', confirmed: false, page: 0 }
 export function SongsPage() {
@@ -73,7 +73,7 @@ export function SongsPage() {
         </details>
       </div>
       <aside className="panel recent-panel"><div className="section-title"><h2><Clock3 size={18} />최근 추가된 곡</h2><span className="small-label">최근 10곡</span></div>
-        {recent.isPending ? <SongSkeleton /> : recent.error ? <div className="form-message error-message" role="alert">{recent.error.message}<button className="text-button" onClick={() => { void recent.refetch() }}>다시 시도</button></div> : recent.data?.length ? <ul className="recent-song-list" tabIndex={0} aria-label="최근 추가된 10곡 · 스크롤 목록">{recent.data.map(song => <li key={song.id}><button onClick={() => setDetailId(song.id)} aria-label={`${song.title} 곡 정보 열기`}><strong>{song.title}</strong><span>{song.artist}</span><time dateTime={song.created_at}>{formatSongTime(song.created_at)}</time>{song.is_confirmed && <span className="confirmed-badge">합주 확정</span>}</button></li>)}</ul> : <EmptyState icon={Plus} title="새로운 곡이 기다려져요" description="곡을 등록하면 제목, 가수, 등록 시간과 확정 여부를 볼 수 있어요." />}
+        {recent.isPending ? <SongSkeleton /> : recent.error ? <div className="form-message error-message" role="alert">{recent.error.message}<button className="text-button" onClick={() => { void recent.refetch() }}>다시 시도</button></div> : recent.data?.length ? <ul className="recent-song-list" tabIndex={0} aria-label="최근 추가된 10곡 · 스크롤 목록">{recent.data.map(song => <li key={song.id}><button onClick={() => setDetailId(song.id)} aria-label={`${song.title} 곡 정보 열기`}><strong>{song.title}</strong><span>{song.artist}</span><time dateTime={song.created_at}>{formatSongTime(song.created_at)}</time><SongRehearsalBadge song={song} /></button></li>)}</ul> : <EmptyState icon={Plus} title="새로운 곡이 기다려져요" description="곡을 등록하면 제목, 가수, 등록 시간과 확정 여부를 볼 수 있어요." />}
         <div className="tip"><span>작은 취향이 모여,</span><strong>우리만의 셋리스트가 돼요.</strong><Heart size={21} /></div>
       </aside>
     </div>

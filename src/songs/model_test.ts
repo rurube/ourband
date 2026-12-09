@@ -31,7 +31,7 @@ Deno.test('unsafe and spoofed video links are rejected', () => {
   for (const url of ['javascript:alert(1)', 'http://youtu.be/abcdefghijk', 'https://youtube.com.evil.invalid/watch?v=abcdefghijk', 'https://youtube.com@evil.invalid/watch?v=abcdefghijk', 'https://user:pass@youtube.com/watch?v=abcdefghijk', 'https://youtube.com:8443/watch?v=abcdefghijk', 'https://youtu.be/short', 'https://youtube.com/watch?v=abcdefghijk&v=12345678901', 'https://youtube.com/playlist?list=abcdefghijk']) rejects({ ...valid, youtube_url: url }, 'youtube_url')
 })
 Deno.test('editing builds a draft without altering song identity, votes or confirmation', () => {
-  const song: Song = { id: 'legacy-1', title: 'Title', artist: 'Artist', vocal_type: 'mixed', bpm: 120, youtube_url: null, notes: 'memo', is_confirmed: true, created_at: '2026-01-01', updated_at: '2026-01-02' }
+  const song: Song = { id: 'legacy-1', title: 'Title', artist: 'Artist', vocal_type: 'mixed', bpm: 120, youtube_url: null, notes: 'memo', is_confirmed: true, is_rehearsal_completed: true, created_at: '2026-01-01', updated_at: '2026-01-02' }
   const payload = validateSongDraft({ ...draftFromSong(song), title: 'Changed' })
   assert(payload.title === 'Changed' && song.id === 'legacy-1' && song.is_confirmed, 'draft mutation changes original song')
   assert(Object.keys(payload).sort().join(',') === 'artist,bpm,notes,title,vocal_type,youtube_url', 'only metadata fields may be submitted')
