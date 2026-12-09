@@ -31,7 +31,11 @@ export function SongCard({ bandId, song, onEdit, onOpen, onStatus, detail = fals
         : saved.is_confirmed ? '합주를 확정했습니다.' : '합주 확정을 해제했습니다.'
       onStatus?.(`${saved.title} · ${message}`)
     },
-    onSettled: () => Promise.all([refreshSongLists(client, bandId), client.invalidateQueries({ queryKey: ['home-confirmed', bandId] })]),
+    onSettled: () => Promise.all([
+      refreshSongLists(client, bandId),
+      client.invalidateQueries({ queryKey: ['home-confirmed', bandId] }),
+      client.invalidateQueries({ queryKey: ['rehearsals', bandId, 'picker'] }),
+    ]),
   })
   async function changeStatus(field: SongRehearsalChange['field'], value: boolean) {
     if (saving.current || statusPending) return

@@ -5,6 +5,7 @@ export const songColumns = 'id,title,artist,bpm,vocal_type,youtube_url,notes,is_
 export const songKeys = {
   band: (bandId: string) => ['songs', bandId] as const,
   catalog: (bandId: string, filters: CatalogFilters) => ['songs', bandId, 'catalog', filters] as const,
+  completed: (bandId: string, page: number) => ['songs', bandId, 'catalog', 'completed', page] as const,
   recent: (bandId: string) => ['songs', bandId, 'recent'] as const,
   detail: (bandId: string, id: string) => ['songs', bandId, 'detail', id] as const,
 }
@@ -31,6 +32,13 @@ export async function fetchCatalog(bandId: string, filters: CatalogFilters, sign
   const { data, error } = await client().rpc('list_song_catalog', {
     p_search: filters.search, p_vocal: filters.vocal, p_sort: filters.sort,
     p_confirmed: filters.confirmed, p_limit: pageSize, p_offset: filters.page * pageSize,
+  }).setHeader('x-band-id', bandId).abortSignal(timeout(signal))
+  if (error) fail(error)
+  return data as SongCatalog
+}
+export async function fetchCompletedSongs(bandId: string, page: number, signal?: AbortSignal): Promise<SongCatalog> {
+  const { data, error } = await client().rpc('list_completed_song_catalog', {
+    p_limit: pageSize, p_offset: page * pageSize,
   }).setHeader('x-band-id', bandId).abortSignal(timeout(signal))
   if (error) fail(error)
   return data as SongCatalog

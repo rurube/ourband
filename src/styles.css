@@ -205,8 +205,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.65}.
 
 .song-rehearsal-controls { display: flex; align-items: center; flex-wrap: wrap; column-gap: 14px; }
 .song-rehearsal-controls > span { color: #795d8a; font-size: 12px; }
-.rehearsal-completed-badge,
-.home-song-list .rehearsal-completed-badge {
+.rehearsal-completed-badge {
   display: inline-block;
   color: #2b6561;
   background: #e0f2ee;

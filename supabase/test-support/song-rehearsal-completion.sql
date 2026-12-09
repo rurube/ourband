@@ -27,8 +27,10 @@ select set_config('qa.completed_other',public.auth_signup('94000000-0000-0000-00
 
 insert into public.songs(id,band_id,title,artist,vocal_type,is_confirmed) values
   ('complete-confirmed',current_setting('qa.completed_band')::uuid,'확정곡','가수','mixed',true),
+  ('complete-ready',current_setting('qa.completed_band')::uuid,'다음 확정곡','가수','mixed',true),
   ('complete-candidate',current_setting('qa.completed_band')::uuid,'희망곡','가수','mixed',false),
   ('complete-foreign',current_setting('qa.completed_other')::uuid,'다른 밴드 곡','가수','mixed',true);
+update public.songs set is_rehearsal_completed=true where id='complete-foreign';
 reset role;
 
 set local request.jwt.claim.sub='94000000-0000-0000-0000-000000000002';
@@ -39,10 +41,18 @@ select set_config('qa.completed_version',(select updated_at::text from public.so
 update public.songs set is_rehearsal_completed=true
   where id='complete-confirmed' and updated_at=current_setting('qa.completed_version')::timestamptz;
 select pg_temp.assert_true((select is_confirmed and is_rehearsal_completed from public.songs where id='complete-confirmed'),
-  'a band member can complete a confirmed song without moving it out of the list') as assertion;
-select pg_temp.assert_true((public.list_song_catalog(p_confirmed=>true)->'songs'->0->>'is_rehearsal_completed')::boolean
-  and public.list_song_catalog(p_confirmed=>true)->>'confirmed_total'='1',
-  'catalog reports completion and counts the song as confirmed') as assertion;
+  'a band member can complete a confirmed song while preserving its confirmation state') as assertion;
+select pg_temp.assert_true(public.list_song_catalog(p_confirmed=>true,p_limit=>1)->'songs'->0->>'id'='complete-ready'
+  and public.list_song_catalog(p_confirmed=>true)->>'total'='1'
+  and public.list_song_catalog()->>'confirmed_total'='1',
+  'confirmed catalog excludes completed songs before pagination and in the count') as assertion;
+select pg_temp.assert_true(public.list_completed_song_catalog()->'songs'->0->>'id'='complete-confirmed'
+  and public.list_completed_song_catalog()->>'total'='1'
+  and public.list_song_catalog()->>'completed_total'='1',
+  'completed catalog and count include only completed songs from the active band') as assertion;
+select pg_temp.assert_true(public.list_completed_song_catalog(p_limit=>1,p_offset=>1)->'songs'='[]'::jsonb
+  and public.list_completed_song_catalog(p_limit=>1,p_offset=>1)->>'total'='1',
+  'completed catalog paginates with a stable total') as assertion;
 select pg_temp.expect_error($s$update public.songs set is_rehearsal_completed=true where id='complete-candidate'$s$,
   '23514','database rejects completion for an unconfirmed song') as assertion;
 with changed as (
@@ -55,6 +65,9 @@ with changed as (
 update public.songs set is_rehearsal_completed=false where id='complete-confirmed';
 select pg_temp.assert_true((select is_confirmed and not is_rehearsal_completed from public.songs where id='complete-confirmed'),
   'completion can be undone independently of confirmation') as assertion;
+select pg_temp.assert_true(public.list_song_catalog(p_confirmed=>true)->>'total'='2'
+  and public.list_completed_song_catalog()->>'total'='0',
+  'undoing completion moves the song back into the confirmed catalog') as assertion;
 update public.songs set is_rehearsal_completed=true where id='complete-confirmed';
 update public.songs set is_confirmed=false where id='complete-confirmed';
 select pg_temp.assert_true((select not is_confirmed and not is_rehearsal_completed from public.songs where id='complete-confirmed'),
