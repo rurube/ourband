@@ -24,6 +24,7 @@ export function RehearsalSongList({ bandId, completed = false, count, onEdit, on
     queryFn: ({ signal }) => completed ? fetchCompletedSongs(bandId, page, signal) : fetchCatalog(bandId, filters, signal),
   })
   const pages = Math.max(1, Math.ceil((catalog.data?.total ?? 0) / pageSize))
+  const total = expanded ? catalog.data?.total ?? count : count ?? catalog.data?.total
   const label = completed ? '합주 완료곡' : '합주 확정곡'
   const Icon = completed ? CheckCheck : Music2
 
@@ -32,7 +33,7 @@ export function RehearsalSongList({ bandId, completed = false, count, onEdit, on
   }, [catalog.data, catalog.isFetching, page, pages])
 
   return <details className="panel confirmed-panel" onToggle={event => setExpanded(event.currentTarget.open)}>
-    <summary><span><Icon size={18} aria-hidden="true" />{label} <span className="count-badge">{count ?? catalog.data?.total ?? '—'}</span></span><ChevronDown size={18} aria-hidden="true" /></summary>
+    <summary><span><Icon size={18} aria-hidden="true" />{label} <span className="count-badge">{total ?? '—'}</span></span><ChevronDown size={18} aria-hidden="true" /></summary>
     {expanded && <div className="confirmed-content">
       {catalog.isPending ? <SongSkeleton /> : catalog.error ? <p className="form-message error-message" role="alert">
         {catalog.error.message}<button className="text-button" onClick={() => { void catalog.refetch() }}>다시 시도</button>
