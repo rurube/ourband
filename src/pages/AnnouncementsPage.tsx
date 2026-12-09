@@ -35,7 +35,9 @@ export function AnnouncementsPage() {
     setStatus(action.mode === 'delete' ? '공지를 삭제했습니다.' : action.original ? '공지를 수정했습니다.' : '공지를 등록했습니다.')
     if (action.mode === 'write') setPage(0)
     setAction(null)
-    void client.invalidateQueries({ queryKey: announcementKeys.band(band) })
+    const queryKey = announcementKeys.band(band)
+    // A request started before the write may still be loading its first page.
+    void client.cancelQueries({ queryKey }).then(() => client.invalidateQueries({ queryKey }))
   }
 
   return <div className="dashboard-page announcements-page">
